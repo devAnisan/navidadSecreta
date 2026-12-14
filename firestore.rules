@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function groupDoc(gid) { return get(/databases/$(database)/documents/groups/$(gid)); }
+    // Perfil asistido: lo administra la persona que lo creo (managedBy)
+    function isManager(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.get('managedBy', null) == request.auth.uid;
+    }
+
+    // ID publico de 5 caracteres -> uid. Solo se puede crear (nunca editar ni borrar),
+    // asi un ID jamas se repite ni se reasigna.
+    match /ids/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && code.matches('^[A-Z0-9]{5}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && (request.resource.data.uid == request.auth.uid
+            || getAfter(/databases/$(database)/documents/users/$(request.resource.data.uid)).data.get('managedBy', null) == request.auth.uid);
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && getAfter(/databases/$(database)/documents/ids/$(request.resource.data.code)).data.uid == uid
+        && (
+          (request.auth.uid == uid && !('managedBy' in request.resource.data))
+          || (request.auth.uid != uid && request.resource.data.get('managedBy', null) == request.auth.uid)
+        );
+      // el ID (code) y el administrador no se pueden cambiar
+      allow update: if signedIn()
+        && (request.auth.uid == uid || resource.data.get('managedBy', null) == request.auth.uid)
+        && request.resource.data.code == resource.data.code
+        && request.resource.data.get('managedBy', null) == resource.data.get('managedBy', null);
+    }
+
+    match /groups/{gid} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+      allow create: if signedIn()
+        && request.resource.data.hostUid == request.auth.uid
+        && request.auth.uid in request.resource.data.memberIds;
+      allow update: if signedIn() && resource.data.hostUid == request.auth.uid
+        && request.resource.data.hostUid == resource.data.hostUid;
+      allow delete: if signedIn() && resource.data.hostUid == request.auth.uid;
+
+      // Cada participante SOLO puede leer su propia asignacion.
+      // El anfitrion puede escribirlas (hacer el sorteo) pero no leer las de los demas.
+      match /assignments/{giverUid} {
+        allow read: if signedIn() && (request.auth.uid == giverUid || isManager(giverUid));
+        allow write: if signedIn() && groupDoc(gid).data.hostUid == request.auth.uid;
+      }
+    }
+  }
+}

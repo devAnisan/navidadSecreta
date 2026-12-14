@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fredoka", ui-rounded, "Nunito", system-ui, sans-serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #3b2530;
+  --color-cream: #faf7f5;
+  /* Solo 2 colores: frambuesa (rojo) y verde pino. El resto son el mismo tono. */
+  --color-bubble: #f2a0ad;
+  --color-bubble-deep: #d6455d;
+  --color-mint: #8fcfa9;
+  --color-mint-deep: #2f8f63;
+  --color-sky: #f2a0ad;
+  --color-sky-deep: #d6455d;
+  --color-butter: #f2a0ad;
+  --color-butter-deep: #d6455d;
+  --color-lilac: #f2a0ad;
+  --color-lilac-deep: #d6455d;
+  --color-peach: #f2a0ad;
+  --color-peach-deep: #d6455d;
+}
+
+/* ---------- Base: dimensiones identicas en todas las vistas ---------- */
+html {
+  scrollbar-gutter: stable;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background-color: var(--color-cream);
+  overflow-x: hidden;
+}
+#app { min-height: 100dvh; }
+h1, h2, h3, h4 { font-family: var(--font-display); }
+
+/* ---------- Componentes reutilizables ---------- */
+@layer components {
+  .card {
+    @apply rounded-2xl border border-ink/10 bg-white p-4 sm:p-6;
+  }
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-ink/20 bg-white px-5 py-2 font-display text-base font-semibold text-ink transition duration-150 hover:border-ink/40 hover:bg-ink/[0.03] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary { @apply border-transparent bg-bubble-deep text-white hover:border-transparent hover:bg-bubble-deep/90; }
+  .btn-mint { @apply border-transparent bg-mint-deep text-white hover:border-transparent hover:bg-mint-deep/90; }
+  .btn-sky, .btn-butter { @apply bg-white; }
+  .btn-ghost { @apply border-transparent bg-transparent hover:bg-ink/5; }
+  .btn-sm { @apply min-h-9 px-3.5 py-1 text-sm; }
+  /* Botones del header: misma altura siempre; en celular son cuadrados solo con icono */
+  .nav-btn {
+    @apply inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-ink/20 bg-white font-display text-sm font-semibold text-ink transition duration-150 hover:border-ink/40 hover:bg-ink/[0.03] active:scale-[0.98] sm:w-auto sm:px-3.5;
+  }
+  .input {
+    @apply min-h-12 w-full rounded-xl border border-ink/20 bg-white px-4 py-2.5 text-base text-ink placeholder:text-ink/40 focus:border-bubble-deep focus:ring-2 focus:ring-bubble-deep/25 focus:outline-none;
+  }
+  .label { @apply mb-1.5 block font-display text-sm font-semibold; }
+  .hint { @apply mt-1 text-sm text-ink/60; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold; }
+}
+
+/* ---------- Animaciones ---------- */
+@keyframes pop-in { 0% { opacity: 0; transform: scale(.85) translateY(12px); } 70% { transform: scale(1.03); } 100% { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes wiggle { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes fall { from { transform: translate3d(0,-10vh,0) rotate(0); } to { transform: translate3d(var(--dx,20px),110vh,0) rotate(360deg); } }
+@keyframes confetti { 0% { transform: translate3d(0,-20px,0) rotate(0); opacity: 1; } 100% { transform: translate3d(var(--dx),105vh,0) rotate(var(--rot)); opacity: .9; } }
+@keyframes shake { 0%,100% { transform: rotate(0); } 15% { transform: rotate(-9deg) scale(1.05); } 30% { transform: rotate(9deg) scale(1.05); } 45% { transform: rotate(-7deg); } 60% { transform: rotate(7deg); } 75% { transform: rotate(-3deg); } }
+@keyframes lid-off { to { transform: translateY(-70px) rotate(-18deg); opacity: 0; } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(20px) scale(.95); } to { opacity: 1; transform: none; } }
+
+.anim-pop { animation: pop-in .45s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: var(--d, 0ms); }
+.anim-rise { animation: rise .5s ease-out both; animation-delay: var(--d, 0ms); }
+.anim-float { animation: float 3.2s ease-in-out infinite; }
+.anim-wiggle { animation: wiggle 2.4s ease-in-out infinite; transform-origin: 50% 80%; }
+.anim-shake { animation: shake .9s ease-in-out; }
+.anim-spin-slow { animation: spin-slow 12s linear infinite; }
+.snowflake { position: absolute; top: 0; animation: fall linear infinite; will-change: transform; }
+.confetti-piece { position: fixed; top: 0; width: 10px; height: 14px; border-radius: 3px; animation: confetti var(--t) ease-in forwards; animation-delay: var(--dl); pointer-events: none; z-index: 70; }
+
+.spinner { display:inline-block; height:2.5rem; width:2.5rem; border-radius:9999px; border:4px solid rgb(59 37 48 / .15); border-top-color: var(--color-bubble-deep); animation: spin-slow .9s linear infinite; }
+
+/* transicion entre vistas */
+.page-enter-active { transition: opacity .28s ease, transform .28s ease; }
+.page-leave-active { transition: opacity .15s ease; }
+.page-enter-from { opacity: 0; transform: translateY(14px); }
+.page-leave-to { opacity: 0; }
+
+/* cambio de texto suave (pestanas, titulos, botones) */
+.swap-enter-active { transition: opacity .25s ease, transform .25s ease; }
+.swap-leave-active { transition: opacity .15s ease, transform .15s ease; }
+.swap-enter-from { opacity: 0; transform: translateY(8px); }
+.swap-leave-to { opacity: 0; transform: translateY(-8px); }
+
+/* bloque que se despliega con altura animada */
+.collapse-box { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .35s ease, opacity .3s ease; }
+.collapse-box.open { grid-template-rows: 1fr; opacity: 1; }
+.collapse-box > div { overflow: hidden; }
+
+/* chips / listas */
+.list-enter-active { transition: all .3s cubic-bezier(.2,.9,.3,1.3); }
+.list-leave-active { transition: all .2s ease; position: absolute; }
+.list-enter-from { opacity: 0; transform: scale(.6); }
+.list-leave-to { opacity: 0; transform: scale(.6); }
+.list-move { transition: transform .25s ease; }
+
+/* modal */
+.modal-enter-active, .modal-leave-active { transition: opacity .2s ease; }
+.modal-enter-active .modal-box { animation: pop-in .35s cubic-bezier(.2,.9,.3,1.2) both; }
+.modal-enter-from, .modal-leave-to { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .snowflake, .confetti-piece { display: none; }
+}
