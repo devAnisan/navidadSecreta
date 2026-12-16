@@ -7,7 +7,7 @@ const pieces = Array.from({ length: 60 }, (_, i) => ({
 </script>
 
 <template>
-  <div aria-hidden="true">
+  <div class="pointer-events-none fixed inset-0 z-[70] overflow-hidden" aria-hidden="true">
     <i
       v-for="(p, i) in pieces" :key="i" class="confetti-piece"
       :style="{ left: p.left + '%', background: p.c, '--dx': p.dx + 'px', '--rot': p.rot + 'deg', '--t': p.t + 's', '--dl': p.dl + 's' }"

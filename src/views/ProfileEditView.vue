@@ -8,6 +8,7 @@ import WishlistEditor from '../components/WishlistEditor.vue'
 import { useAuthStore } from '../stores/auth'
 import { useToastStore } from '../stores/toast'
 import { fetchProfile, saveProfile } from '../services/profiles'
+import { canHelp } from '../services/groups'
 import { AVATARS, FAV_FIELDS, REQUIRED, normalizeProfile, progress, resizeImage, zodiac } from '../utils/profile'
 
 const auth = useAuthStore()
@@ -16,6 +17,8 @@ const router = useRouter()
 const route = useRoute()
 // Perfil asistido: se edita el perfil de otra persona que yo administro
 const managedUid = route.params.uid || null
+// Encargado designado por el anfitrion de un grupo (?g=<id del grupo>)
+const helperGid = route.query.g ? String(route.query.g) : null
 const targetUid = managedUid || auth.user.uid
 const loading = ref(!!managedUid)
 const editing = ref(!managedUid && !!auth.profile?.completed) // editar vs. completar por primera vez
@@ -34,7 +37,9 @@ const shownFavs = computed(() => (moreFavs.value ? FAV_FIELDS : FAV_FIELDS.slice
 onMounted(async () => {
   if (!managedUid) return
   const p = await fetchProfile(managedUid, true).catch(() => null)
-  if (!p || p.managedBy !== auth.user.uid) {
+  const allowed = p && (p.managedBy === auth.user.uid
+    || (helperGid && p.uid !== auth.user.uid && await canHelp(helperGid, managedUid, auth.user.uid).catch(() => false)))
+  if (!allowed) {
     toast.error('No puedes editar este perfil.')
     return router.replace('/inicio')
   }
@@ -72,7 +77,8 @@ async function save() {
   if (!prog.value.complete) { toast.error(`Aún falta: ${prog.value.missing.map((m) => m.label).join(', ')}`); return }
   saving.value = true
   try {
-    const data = await saveProfile(targetUid, form)
+    const asHelper = managedUid && helperGid && form.managedBy !== auth.user.uid
+    const data = await saveProfile(targetUid, form, asHelper ? { gid: helperGid, name: auth.profile?.name || '' } : null)
     if (!managedUid) auth.profile = { ...auth.profile, ...data }
     toast.ok(managedUid ? `Perfil de ${form.name} guardado.` : editing.value ? '¡Perfil actualizado!' : '¡Perfil listo! Ya puedes unirte a grupos.')
     if (managedUid) router.back()
@@ -91,6 +97,8 @@ async function save() {
       :back="managedUid ? true : editing ? '/inicio' : false"
       :subtitle="managedUid ? 'Llénalo tú o junto a esa persona: así quien le regale sabrá qué le encantaría.' : editing ? 'Cambia lo que quieras y guarda.' : 'Así quien te regale algo sabrá qué te encantaría.'"
     />
+
+    <p v-if="!managedUid && form.assistedByName" class="anim-pop mb-5 rounded-2xl bg-ink/5 px-4 py-3 font-bold">🤝 {{ form.assistedByName }} te ayudó a llenar tu perfil. Revísalo y cambia lo que quieras.</p>
 
     <!-- Progreso y pasos -->
     <div class="card anim-rise mb-5">

@@ -52,18 +52,22 @@ export async function createManagedProfile(managerUid, name) {
   throw new Error('No se pudo generar un ID unico, intenta de nuevo')
 }
 
-export async function saveProfile(uid, form) {
+const cache = new Map()
+
+/** `assist` = { gid, name } cuando lo guarda un encargado designado por el anfitrion del grupo. */
+export async function saveProfile(uid, form, assist = null) {
   const data = {
     name: form.name.trim(), photo: form.photo || null, avatar: form.avatar || null,
     bio: form.bio.trim(), birthday: form.birthday || '', favorites: form.favorites,
     wishlist: form.wishlist, sizes: form.sizes.trim(), avoid: form.avoid.trim(),
     completed: progress(form).complete, updatedAt: serverTimestamp(),
   }
-  await updateDoc(doc(db, 'users', uid), data)
+  const write = assist ? { ...data, assistGid: assist.gid, assistedByName: assist.name } : data
+  await updateDoc(doc(db, 'users', uid), write)
+  cache.delete(uid)
   return data
 }
 
-const cache = new Map()
 export async function fetchProfile(uid, force = false) {
   if (!force && cache.has(uid)) return cache.get(uid)
   const snap = await getDoc(doc(db, 'users', uid))

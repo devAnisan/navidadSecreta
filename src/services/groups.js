@@ -1,5 +1,5 @@
 import {
-  addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs,
+  addDoc, arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc, getDoc, getDocs,
   onSnapshot, query, serverTimestamp, updateDoc, where, writeBatch,
 } from 'firebase/firestore'
 import { db } from '../firebase'
@@ -27,7 +27,20 @@ export function watchGroup(id, cb, onError) {
 }
 
 export const addMember = (gid, uid) => updateDoc(doc(db, 'groups', gid), { memberIds: arrayUnion(uid) })
-export const removeMember = (gid, uid) => updateDoc(doc(db, 'groups', gid), { memberIds: arrayRemove(uid) })
+export const removeMember = (gid, uid) =>
+  updateDoc(doc(db, 'groups', gid), { memberIds: arrayRemove(uid), [`helpers.${uid}`]: deleteField() })
+
+/** Encargado de completar el perfil de un miembro (solo anfitrion, solo antes del sorteo). helperUid vacio = quitar. */
+export const setHelper = (gid, memberUid, helperUid) =>
+  updateDoc(doc(db, 'groups', gid), { [`helpers.${memberUid}`]: helperUid || deleteField() })
+
+/** ¿Puede `me` editar el perfil de `memberUid` como encargado en este grupo? */
+export async function canHelp(gid, memberUid, me) {
+  const snap = await getDoc(doc(db, 'groups', gid))
+  if (!snap.exists()) return false
+  const g = snap.data()
+  return g.status === 'open' && g.memberIds.includes(memberUid) && g.memberIds.includes(me) && g.helpers?.[memberUid] === me
+}
 
 /** Hace el sorteo en el navegador del anfitrion y guarda una asignacion privada por persona. */
 export async function runDraw(group) {

@@ -6,10 +6,11 @@ import UserAvatar from '../components/UserAvatar.vue'
 import ProfileCard from '../components/ProfileCard.vue'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import Confetti from '../components/Confetti.vue'
+import BoopBot from '../components/BoopBot.vue'
 import Icon from '../components/Icon.vue'
 import { useAuthStore } from '../stores/auth'
 import { useToastStore } from '../stores/toast'
-import { addMember, deleteGroup, getMyAssignment, removeMember, resetDraw, runDraw, watchGroup } from '../services/groups'
+import { addMember, deleteGroup, getMyAssignment, removeMember, resetDraw, runDraw, setHelper, watchGroup } from '../services/groups'
 import { cleanCode, createManagedProfile, fetchProfile, findByCode } from '../services/profiles'
 import { GROUP_COLORS, formatDate } from '../utils/profile'
 
@@ -44,9 +45,11 @@ const canDraw = computed(() => members.value.length >= 3 && !incomplete.value.le
 
 // cargar perfiles de los miembros
 watch(() => group.value?.memberIds?.join(','), async () => {
-  for (const uid of group.value?.memberIds || []) {
-    if (!profiles[uid]) { const p = await fetchProfile(uid, true); if (p) profiles[uid] = p }
-  }
+  // en paralelo (antes era uno por uno): cada perfil aparece apenas llega
+  const ids = (group.value?.memberIds || []).filter((u) => !profiles[u])
+  await Promise.all(ids.map(async (uid) => {
+    try { const p = await fetchProfile(uid, true); if (p) profiles[uid] = p } catch (e) { console.error(e) }
+  }))
 }, { immediate: true })
 
 // cargar mi asignacion cuando hay sorteo
@@ -112,6 +115,17 @@ async function createAssisted() {
     router.push(`/perfil/asistido/${p.uid}`)
   } catch (e) { console.error(e); toast.error('No se pudo crear el perfil asistido.') }
   finally { creating.value = false }
+}
+
+// ---- encargado de completar un perfil ----
+const helperOf = (m) => group.value?.helpers?.[m.uid] || null
+const helperName = (m) => profiles[helperOf(m)]?.name || 'otro participante'
+const helperChoices = (m) => members.value.filter((x) => x.uid !== m.uid && !x.managedBy && !x.loading)
+async function assignHelper(m, uid) {
+  try {
+    await setHelper(gid, m.uid, uid)
+    toast.ok(uid ? `${profiles[uid]?.name || 'La persona'} ayudará con el perfil de ${m.name}.` : 'Encargado quitado.')
+  } catch (e) { console.error(e); toast.error('No se pudo asignar el encargado.') }
 }
 
 // A quién le regala cada persona que yo administro (solo lo veo yo, en su nombre)
@@ -198,6 +212,7 @@ async function doConfirm() {
             <p class="font-display text-xl font-semibold">{{ opened === 'opening' ? '¡Abriendo…!' : 'Toca para abrir' }}</p>
           </div>
           <div v-else class="anim-pop pt-2 text-left">
+            <BoopBot state="success" :size="110" />
             <p class="mb-4 text-center text-xl">Le regalas a <strong class="font-display text-3xl">{{ receiver.name }}</strong> </p>
             <ProfileCard :profile="receiver" />
             <div class="mt-4 text-center"><button class="btn btn-sm" @click="opened = 'closed'">Ocultar (que nadie lo vea)</button></div>
@@ -237,8 +252,17 @@ async function doConfirm() {
                 <span v-if="m.code" class="chip bg-ink/5 !py-0.5">ID {{ m.code }}</span>
                 <span v-if="m.managedBy" class="chip bg-ink/5 !py-0.5">Perfil asistido</span>
                 <span v-if="!m.loading && !m.completed" class="chip bg-bubble !py-0.5">Perfil incompleto</span>
+                <span v-if="helperOf(m) && !drawn" class="chip bg-sky !py-0.5">Encargado: {{ helperName(m) }}</span>
               </p>
+              <label v-if="isHost && !drawn && !m.loading && (!m.completed || helperOf(m))" class="mt-2 flex items-center gap-2 text-sm font-bold">
+                Encargado del perfil
+                <select class="input !w-auto !py-1 text-sm" :value="helperOf(m) || ''" @change="assignHelper(m, $event.target.value)">
+                  <option value="">Nadie</option>
+                  <option v-for="h in helperChoices(m)" :key="h.uid" :value="h.uid">{{ h.name }}</option>
+                </select>
+              </label>
             </div>
+            <RouterLink v-if="!drawn && helperOf(m) === auth.user.uid" :to="`/perfil/asistido/${m.uid}?g=${gid}`" class="btn btn-sm btn-mint">Completar su perfil</RouterLink>
             <RouterLink v-if="m.managedBy === auth.user.uid" :to="`/perfil/asistido/${m.uid}`" class="btn btn-sm">Editar</RouterLink>
             <RouterLink v-if="m.uid !== auth.user.uid && !m.loading" :to="`/persona/${m.uid}`" class="btn btn-sm">Ver perfil</RouterLink>
             <button v-if="isHost && !drawn && m.uid !== auth.user.uid" class="btn btn-sm btn-ghost" :aria-label="`Quitar a ${m.name}`" @click="confirm = { remove: m }">✕</button>
@@ -297,7 +321,7 @@ async function doConfirm() {
     <Transition name="modal">
       <div v-if="drawing" class="fixed inset-0 z-50 grid place-items-center bg-ink/[0.03] p-4 text-center">
         <div class="modal-box">
-          <span class="spinner !h-20 !w-20 !border-8"></span>
+          <BoopBot state="waiting" :size="160" />
           <h2 class="mt-4 text-3xl font-bold">Mezclando nombres…</h2>
           <p class="mt-3 min-h-10 font-display text-3xl font-semibold text-ink/70">{{ shuffleName }}</p>
         </div>

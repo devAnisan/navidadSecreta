@@ -23,6 +23,7 @@
 
 /* ---------- Base: dimensiones identicas en todas las vistas ---------- */
 html {
+  overflow-x: clip;
   scrollbar-gutter: stable;
   -webkit-tap-highlight-color: transparent;
 }
@@ -31,7 +32,7 @@ body {
   font-family: var(--font-sans);
   color: var(--color-ink);
   background-color: var(--color-cream);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 #app { min-height: 100dvh; }
 h1, h2, h3, h4 { font-family: var(--font-display); }
@@ -80,7 +81,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
 .anim-shake { animation: shake .9s ease-in-out; }
 .anim-spin-slow { animation: spin-slow 12s linear infinite; }
 .snowflake { position: absolute; top: 0; animation: fall linear infinite; will-change: transform; }
-.confetti-piece { position: fixed; top: 0; width: 10px; height: 14px; border-radius: 3px; animation: confetti var(--t) ease-in forwards; animation-delay: var(--dl); pointer-events: none; z-index: 70; }
+.confetti-piece { position: absolute; top: 0; width: 10px; height: 14px; border-radius: 3px; animation: confetti var(--t) ease-in forwards; animation-delay: var(--dl); pointer-events: none; z-index: 70; }
 
 .spinner { display:inline-block; height:2.5rem; width:2.5rem; border-radius:9999px; border:4px solid rgb(59 37 48 / .15); border-top-color: var(--color-bubble-deep); animation: spin-slow .9s linear infinite; }
 

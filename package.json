@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "boopface": "^0.10.3",
     "firebase": "^12.12.1",
     "pinia": "^3.0.4",
     "vue": "^3.5.30",

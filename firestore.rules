@@ -9,6 +9,16 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(uid)).data.get('managedBy', null) == request.auth.uid;
     }
 
+    // Encargado: el anfitrion designo a otro miembro (groups/{gid}.helpers[uid]) para completar este perfil.
+    // Solo vale mientras el sorteo NO se haya hecho.
+    function isHelper(uid, gid) {
+      let g = groupDoc(gid).data;
+      return g.status == 'open'
+        && uid in g.memberIds
+        && request.auth.uid in g.memberIds
+        && g.get('helpers', {}).get(uid, null) == request.auth.uid;
+    }
+
     // ID publico de 5 caracteres -> uid. Solo se puede crear (nunca editar ni borrar),
     // asi un ID jamas se repite ni se reasigna.
     match /ids/{code} {
@@ -30,7 +40,10 @@ service cloud.firestore {
         );
       // el ID (code) y el administrador no se pueden cambiar
       allow update: if signedIn()
-        && (request.auth.uid == uid || resource.data.get('managedBy', null) == request.auth.uid)
+        && (request.auth.uid == uid
+            || resource.data.get('managedBy', null) == request.auth.uid
+            || (request.resource.data.get('assistGid', null) is string
+                && isHelper(uid, request.resource.data.assistGid)))
         && request.resource.data.code == resource.data.code
         && request.resource.data.get('managedBy', null) == resource.data.get('managedBy', null);
     }
