@@ -38,11 +38,11 @@ async function forgot() {
 </script>
 
 <template>
-  <div class="grid gap-5 lg:grid-cols-2">
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
     <section class="card anim-pop">
       <h1 class="mt-2 text-4xl font-bold leading-tight sm:text-5xl">¡Organiza tu amigo secreto sin enredos!</h1>
       <p class="mt-3 text-lg">Cada quien arma su perfil con sus gustos y deseos, y el sorteo se hace solo, al azar y en secreto.</p>
-      <div class="mt-5 grid gap-3">
+      <div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3">
         <div v-for="(s, i) in steps" :key="s.t" class="anim-rise flex items-center gap-3 rounded-2xl border border-ink/10 p-3" :class="s.c" :style="{ '--d': 150 + i * 120 + 'ms' }">
           <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink bg-white font-display text-lg font-bold">{{ i + 1 }}</span>
           <div><p class="font-display text-lg font-semibold">{{ s.t }}</p><p class="text-ink/80">{{ s.d }}</p></div>

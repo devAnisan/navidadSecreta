@@ -30,7 +30,7 @@ async function shareId() {
 </script>
 
 <template>
-  <div class="grid gap-5 lg:grid-cols-3">
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-3">
     <!-- Mi tarjeta -->
     <section class="card anim-pop lg:col-span-1">
       <div class="flex items-center gap-4">
@@ -70,7 +70,7 @@ async function shareId() {
         <RouterLink to="/grupos/nuevo" class="btn btn-primary mt-4">＋ Crear mi primer grupo</RouterLink>
       </div>
 
-      <div v-else class="grid gap-5 md:grid-cols-2">
+      <div v-else class="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
         <RouterLink
           v-for="(g, i) in groups" :key="g.id" :to="`/grupos/${g.id}`"
           class="card anim-pop block border-l-4 transition hover:border-ink/30" :class="GROUP_COLORS[g.color]?.bar || 'border-l-bubble-deep'" :style="{ '--d': 150 + i * 80 + 'ms' }"

@@ -31,7 +31,7 @@ async function submit() {
 <template>
   <div>
     <PageTitle title="Nuevo grupo" emoji="" subtitle="Tú serás el anfitrión: agregas a la gente y haces el sorteo." />
-    <form class="grid gap-5 lg:grid-cols-2" @submit.prevent="submit">
+    <form class="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2" @submit.prevent="submit">
       <section class="card anim-rise space-y-4">
         <h2 class="text-2xl font-bold">Lo básico</h2>
         <div><label class="label" for="gn">Nombre del grupo *</label><input id="gn" v-model="f.name" class="input" maxlength="50" placeholder="Ej. Amigo secreto de la oficina" required /></div>

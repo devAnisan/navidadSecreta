@@ -12,7 +12,7 @@ const favs = computed(() => (showAll.value ? allFavs.value : allFavs.value.slice
 </script>
 
 <template>
-  <div class="grid gap-5 lg:grid-cols-3">
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-3">
     <!-- Quien es -->
     <section class="card anim-rise lg:col-span-1">
       <div class="flex flex-col items-center text-center">

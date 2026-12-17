@@ -115,7 +115,7 @@ async function save() {
 
     <Transition name="page" mode="out-in">
       <!-- PASO 1 -->
-      <section v-if="step === 0" key="s0" class="grid gap-5 lg:grid-cols-2">
+      <section v-if="step === 0" key="s0" class="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
         <div class="card">
           <h2 class="mb-1 text-2xl font-bold">Tu foto</h2>
           <p class="hint mb-4">Sube una foto o elige un avatar divertido.</p>
@@ -149,7 +149,7 @@ async function save() {
       <section v-else-if="step === 1" key="s1" class="card">
         <h2 class="mb-1 text-2xl font-bold">Tus gustos</h2>
         <p class="hint mb-5">Escribe y toca ＋ (o Enter). Mientras más pongas, más ideas tendrá quien te regale. Solo <strong>pasatiempos</strong> es obligatorio.</p>
-        <div class="grid gap-5 md:grid-cols-2">
+        <div class="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
           <div v-for="f in shownFavs" :key="f.key" class="rounded-2xl border border-ink/10 bg-white p-4">
             <p class="label !text-base">{{ f.label }}<span v-if="f.key === 'hobbies'" class="text-ink/60"> *</span></p>
             <ChipInput v-model="form.favorites[f.key]" :placeholder="f.ph" :tone="f.tone" />
@@ -167,7 +167,7 @@ async function save() {
       </section>
 
       <!-- PASO 4 -->
-      <section v-else key="s3" class="grid gap-5 lg:grid-cols-2">
+      <section v-else key="s3" class="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
         <div class="card space-y-4">
           <h2 class="text-2xl font-bold">Datos útiles <span class="text-base font-semibold text-ink/60">(opcional)</span></h2>
           <div><label class="label" for="sz">Tallas y medidas</label><textarea id="sz" v-model="form.sizes" class="input min-h-24" maxlength="200" placeholder="Ej. Camiseta M, zapatos 38…"></textarea></div>

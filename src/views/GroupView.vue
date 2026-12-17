@@ -187,7 +187,7 @@ async function doConfirm() {
       <RouterLink to="/inicio" class="btn btn-primary mt-4">Volver al inicio</RouterLink>
     </div>
 
-    <div v-else class="grid gap-5 lg:grid-cols-3">
+    <div v-else class="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-3">
       <!-- Info -->
       <section class="card anim-rise border-l-4 lg:col-span-3" :class="color.bar">
         <p v-if="group.description" class="mb-3 whitespace-pre-line break-words text-lg">{{ group.description }}</p>
